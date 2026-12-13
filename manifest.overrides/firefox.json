@@ -1,0 +1,13 @@
+{
+  "_comment": "Firefox-specific overrides. Firefox requires browser_specific_settings.gecko.id for a stable extension ID (needed for AMO signing and updates). Firefox's tabGroups API surface is newer/less certain than Chrome's — code must runtime-check for it (see src/lib/capabilities.js) and degrade gracefully rather than assume it's present. minimum_version chosen to comfortably post-date Firefox's MV3 support.",
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "tab-session-saver@lunatidestudio.proton.me",
+      "strict_min_version": "115.0"
+    }
+  },
+  "background": {
+    "scripts": ["background/background.js"],
+    "type": "module"
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "name": "tab-session-saver",
+  "version": "1.0.0",
+  "description": "Save all active, inactive, and grouped tabs in the current window to a bookmarks folder or an HTML file. Cross-browser: Chrome, Opera, Firefox.",
+  "author": "Lunatide Studio <lunatidestudio@proton.me>",
+  "license": "UNLICENSED",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "manifest": "node scripts/generate-manifest.js",
+    "manifest:chrome": "node scripts/generate-manifest.js chrome",
+    "manifest:opera": "node scripts/generate-manifest.js opera",
+    "manifest:firefox": "node scripts/generate-manifest.js firefox",
+    "build": "node scripts/build.js",
+    "build:chrome": "node scripts/build.js chrome",
+    "build:opera": "node scripts/build.js opera",
+    "build:firefox": "node scripts/build.js firefox",
+    "watch": "node scripts/build.js --watch",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "package:firefox": "cd dist/firefox && web-ext build --overwrite-dest -a ../../web-ext-artifacts",
+    "package:chrome": "node scripts/package-zip.js chrome",
+    "package:opera": "node scripts/package-zip.js opera",
+    "lint": "eslint src tests scripts"
+  },
+  "devDependencies": {
+    "adm-zip": "^0.6.0",
+    "esbuild": "^0.23.0",
+    "eslint": "^9.9.0",
+    "vitest": "^2.0.0",
+    "web-ext": "^8.2.0"
+  },
+  "dependencies": {
+    "webextension-polyfill": "^0.12.0"
+  }
+}

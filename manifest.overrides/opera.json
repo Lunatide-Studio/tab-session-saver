@@ -1,0 +1,4 @@
+{
+  "_comment": "Opera is Chromium-based and generally accepts the same MV3 shape as Chrome. Kept as its own override file (rather than reusing chrome.json) so Opera-specific quirks can be isolated here if/when discovered, without touching the Chrome build.",
+  "minimum_chrome_version": "116"
+}

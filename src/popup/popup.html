@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Tab Session Saver</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <header class="header">
+    <h1>Tab Session Saver</h1>
+  </header>
+
+  <main class="main">
+    <section id="summary" class="summary" aria-live="polite">
+      <p id="summary-text" class="summary-text">Loading current window…</p>
+    </section>
+
+    <section class="form">
+      <label class="field">
+        <span class="field-label">Session name</span>
+        <input
+          id="session-name"
+          type="text"
+          class="field-input"
+          placeholder="Tab Session 2026-08-26_14-05"
+          autocomplete="off"
+        />
+      </label>
+
+      <fieldset class="destination">
+        <legend class="field-label">Save to</legend>
+
+        <label class="radio-option">
+          <input type="radio" name="destination" value="bookmarks" checked />
+          <span>Bookmarks folder</span>
+        </label>
+
+        <label class="radio-option">
+          <input type="radio" name="destination" value="html" />
+          <span>HTML file</span>
+        </label>
+      </fieldset>
+
+      <div id="parent-folder-field" class="field">
+        <span class="field-label">Save inside</span>
+
+        <div id="folder-tree" class="folder-tree" role="tree" aria-label="Bookmark folder to save inside">
+          <!-- Top Level is always present, rendered first, outside the fetched tree
+               itself — represents "no parent folder" (the browser's default
+               bookmarks location), same meaning as the old <select>'s
+               "Default location" option. -->
+          <div
+            class="folder-tree-node folder-tree-toplevel"
+            data-folder-id=""
+            role="treeitem"
+            tabindex="0"
+            aria-selected="true"
+          >
+            <span class="folder-tree-toggle-spacer"></span>
+            <span class="folder-tree-label">Top Level</span>
+          </div>
+
+          <div id="folder-tree-branches"><!-- populated by popup.js --></div>
+        </div>
+
+        <div id="new-folder-row" class="new-folder-row" hidden>
+          <input
+            id="new-folder-name"
+            type="text"
+            class="field-input"
+            placeholder="New folder name"
+            autocomplete="off"
+          />
+          <button id="new-folder-cancel" class="new-folder-cancel" type="button" aria-label="Cancel new folder">
+            &times;
+          </button>
+        </div>
+
+        <button id="new-folder-button" class="new-folder-button" type="button">
+          + New Folder
+        </button>
+      </div>
+    </section>
+
+    <section class="actions">
+      <button id="save-button" class="save-button" type="button" disabled>
+        Save Session
+      </button>
+    </section>
+
+    <section id="status" class="status" role="status" aria-live="polite" hidden></section>
+  </main>
+
+  <footer class="footer">
+    <a
+      class="support-link"
+      href="https://ko-fi.com/lunatidestudio"
+      target="_blank"
+      rel="noopener noreferrer"
+    >Support on Ko-fi</a>
+  </footer>
+
+  <script type="module" src="popup.js"></script>
+</body>
+</html>

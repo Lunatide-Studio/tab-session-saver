@@ -1,0 +1,33 @@
+{
+  "manifest_version": 3,
+  "name": "Tab Session Saver",
+  "version": "1.0.0",
+  "description": "Save all open tabs (active, inactive, and grouped) from the current window to a bookmarks folder or an HTML file.",
+  "author": "Lunatide Studio",
+  "homepage_url": "https://ko-fi.com/lunatidestudio",
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "action": {
+    "default_popup": "popup/popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    },
+    "default_title": "Save Tab Session"
+  },
+  "permissions": [
+    "tabs",
+    "tabGroups",
+    "bookmarks",
+    "downloads",
+    "storage"
+  ],
+  "background": {
+    "service_worker": "background/background.js",
+    "type": "module"
+  }
+}

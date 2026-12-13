@@ -1,0 +1,4 @@
+{
+  "_comment": "Chrome-specific overrides. Chrome MV3 requires background.service_worker (non-array). tabGroups API is fully supported natively.",
+  "minimum_chrome_version": "116"
+}
