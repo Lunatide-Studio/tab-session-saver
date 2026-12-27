@@ -1,0 +1,144 @@
+name: CI
+
+# Runs on every push and every PR targeting main, plus manual triggering
+# via the Actions tab (workflow_dispatch) for ad-hoc verification.
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+# Cancel superseded runs on the same branch/PR — avoids piling up redundant
+# runs (and their runner-minutes) when someone pushes several commits in
+# quick succession.
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  NODE_VERSION: '22'
+
+jobs:
+  # ---------------------------------------------------------------------
+  # manifest: standalone, dependency-free sanity check.
+  #
+  # Deliberately its OWN job, not a step inside build/test — this project
+  # has direct history of timeouts coming from npm install / node_modules
+  # operations, NOT from manifest generation (see NEXT_STEPS.md,
+  # scripts/generate-manifest.js). Running it here with no `npm ci` step
+  # at all proves that property in CI too: if this job is ever slow, the
+  # regression is unrelated to dependency install/resolution, full stop.
+  # ---------------------------------------------------------------------
+  manifest:
+    name: Manifest generation (no deps)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          # No cache: 'npm' here on purpose — this job never runs npm ci,
+          # so there is nothing to cache. Keeping it out avoids implying
+          # a dependency this job doesn't have.
+
+      - name: Generate manifests for all targets
+        run: node scripts/generate-manifest.js
+
+      - name: Verify each target produced a manifest.json
+        run: |
+          set -euo pipefail
+          for target in chrome opera firefox; do
+            file="dist/$target/manifest.json"
+            if [ ! -s "$file" ]; then
+              echo "::error::Missing or empty $file"
+              exit 1
+            fi
+            node -e "JSON.parse(require('fs').readFileSync('$file', 'utf-8'))"
+            echo "OK: $file is valid JSON"
+          done
+
+  # ---------------------------------------------------------------------
+  # lint-and-test: the one job that actually needs node_modules.
+  #
+  # Uses npm ci (not npm install) — deterministic, matches
+  # package-lock.json exactly, fails fast on drift instead of silently
+  # re-resolving. See README.md / SMOKE_TEST.md for the same rationale.
+  #
+  # setup-node's built-in `cache: 'npm'` handles caching ~/.npm keyed off
+  # package-lock.json, so repeat runs skip the network download entirely
+  # and only pay the local extract/link cost (~5-6s measured locally),
+  # which is the main lever available for reducing install time in CI.
+  # ---------------------------------------------------------------------
+  lint-and-test:
+    name: Lint & unit tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'npm'
+
+      - name: Install dependencies (npm ci)
+        run: npm ci --no-audit --no-fund
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Unit tests
+        run: npm test
+
+  # ---------------------------------------------------------------------
+  # build: full esbuild bundling for all three targets.
+  #
+  # Depends on lint-and-test passing first — no point spending build time
+  # on code that's already known to fail lint/tests. Also re-runs the
+  # manifest generation as part of `npm run build` itself (see
+  # scripts/build.js), so this job doubles as end-to-end coverage of the
+  # real build path, not just the isolated fast-path checked above.
+  # ---------------------------------------------------------------------
+  build:
+    name: Build (all targets)
+    runs-on: ubuntu-latest
+    needs: [manifest, lint-and-test]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'npm'
+
+      - name: Install dependencies (npm ci)
+        run: npm ci --no-audit --no-fund
+
+      - name: Build all targets
+        run: npm run build
+
+      - name: Verify build output exists for each target
+        run: |
+          set -euo pipefail
+          for target in chrome opera firefox; do
+            for f in manifest.json background/background.js popup/popup.js popup/popup.html; do
+              path="dist/$target/$f"
+              if [ ! -s "$path" ]; then
+                echo "::error::Missing or empty $path"
+                exit 1
+              fi
+            done
+            echo "OK: dist/$target has all expected build artifacts"
+          done
+
+      # Upload dist/ as a downloadable artifact for this run — makes it
+      # possible to grab a built extension straight from the Actions tab
+      # for manual smoke testing (see SMOKE_TEST.md) without rebuilding
+      # locally, e.g. to sanity-check a PR before merging.
+      - name: Upload dist/ as build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: dist-all-targets
+          path: dist/
+          retention-days: 14
